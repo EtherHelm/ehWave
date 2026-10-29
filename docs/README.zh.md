@@ -201,18 +201,16 @@ relax
 
 ### 5️⃣ 配置黏-势流双向耦合（可选）
 
-在 `constant/ehWaveProperties` 中启用双向耦合（仅 `GPLWave` 模型需要）：
+在 `system/controlDict` 的 `functions` 中启用双向耦合。`waveName` 引用的 `constant/ehWaveProperties` 条目必须使用 `GPLWave` 模型：
 
 ```cpp
-wave1
+functions
 {
-    waveType        GPLWave;
-    // ...波浪参数...
     ehTwoWayCoupling
     {
         type            ehTwoWayCoupling;
         enabled         true;
-        waveName        wave1;
+        waveName        wave1;       // ehWaveProperties 中 GPLWave 条目的名称
     }
 }
 ```
@@ -242,6 +240,7 @@ waveName        wave1;               // 使用 ehWaveProperties 中定义的波�
 |------|------|------|
 | 二维 Stokes 波浪 | `examples/stokes_wave_2D/` | 二维 Stokes 深水波浪造波-消波案例 |
 | 黏-势流单向耦合 | `examples/GPL_one_way_coupling/` | 非线性势流求解器生成波浪，单向耦合至黏流求解器进行传播模拟 |
+| 黏-势流双向耦合 | `examples/GPL_two_way_coupling/` | 通过 `ehTwoWayCoupling` function object 启用 GPL 自由面反馈 |
 
 运行示例：
 

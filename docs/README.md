@@ -201,18 +201,16 @@ relax
 
 ### 5️⃣ Configure Viscous–Potential Bidirectional Coupling (Optional)
 
-Enable two-way coupling in `constant/ehWaveProperties` (required only for the `GPLWave` model):
+Enable two-way coupling in `system/controlDict` under `functions`. The referenced entry in `constant/ehWaveProperties` must use the `GPLWave` model:
 
 ```cpp
-wave1
+functions
 {
-    waveType        GPLWave;
-    // ...wave parameters...
     ehTwoWayCoupling
     {
         type            ehTwoWayCoupling;
         enabled         true;
-        waveName        wave1;
+        waveName        wave1;       // Name of a GPLWave entry in ehWaveProperties
     }
 }
 ```
@@ -242,6 +240,7 @@ waveName        wave1;               // Use the wave defined in ehWaveProperties
 |---------|------|-------------|
 | 2D Stokes Wave | `examples/stokes_wave_2D/` | 2D Stokes deep-water wave generation and absorption |
 | One-Way Viscous–Potential Coupling | `examples/GPL_one_way_coupling/` | Nonlinear potential flow solver generates waves, one-way coupled into the viscous solver for propagation |
+| Two-Way Viscous–Potential Coupling | `examples/GPL_two_way_coupling/` | GPL free-surface feedback enabled through the `ehTwoWayCoupling` function object |
 
 Run an example:
 
