@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+
+server=$(dirname -- "$0")/../../../bin/GPLServer
+if [[ -n ${KCS_HOS_CPUS:-} ]]; then
+    exec taskset -c "$KCS_HOS_CPUS" "$server" "$@"
+fi
+exec "$server" "$@"

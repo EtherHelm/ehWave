@@ -40,12 +40,12 @@ extern "C" void setWaveFieldFields(Foam::fvMesh* meshPtr, Foam::Time* runTimePtr
             IOobject::NO_WRITE
         )
     );
-    autoPtr<waveModel> wave = waveModel::New(ehWaveProps.subDict(waveName));
+    waveModel& wave = waveModel::getOrCreate(waveName, ehWaveProps.subDict(waveName));
 
     // --- Set wave time to startTime ---
     const scalar t = runTime.startTime().value();
-    wave->restore(t, runTime.timeName());
-    wave->updateTime(t);
+    wave.restore(t, runTime.timeName());
+    wave.updateTime(t);
 
     const label nCells = mesh.nCells();
     const label nPts = mesh.nPoints();
@@ -60,7 +60,7 @@ extern "C" void setWaveFieldFields(Foam::fvMesh* meshPtr, Foam::Time* runTimePtr
         verts(2, i) = pts[i].z();
     }
     Eigen::VectorXd etaVert(nPts);
-    wave->getEta(verts, etaVert);
+    wave.getEta(verts, etaVert);
 
     // ================================================================
     // alpha.water
@@ -187,7 +187,7 @@ extern "C" void setWaveFieldFields(Foam::fvMesh* meshPtr, Foam::Time* runTimePtr
             }
 
             Eigen::MatrixXd allVel(3, nQuery);
-            wave->getVel(allCentres, allVel);
+            wave.getVel(allCentres, allVel);
 
             col = 0;
             for (label celli = 0; celli < nCells; ++celli)

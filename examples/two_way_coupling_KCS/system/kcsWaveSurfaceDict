@@ -1,0 +1,34 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object kcsWaveSurfaceDict;
+}
+functions
+{
+    kcsWaveSurface
+    {
+        type surfaces;
+        libs (sampling);
+        surfaceFormat vtk;
+        fields (alpha.water);
+        interpolationScheme cellPoint;
+        surfaces
+        (
+            freeSurface
+            {
+                type isoSurface;
+                isoField alpha.water;
+                isoValue 0.5;
+                interpolate true;
+            }
+            hullSurface
+            {
+                type patch;
+                patches (hull);
+                interpolate true;
+            }
+        );
+    }
+}

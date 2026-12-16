@@ -215,6 +215,16 @@ functions
 }
 ```
 
+船体坐标系下的 `GPLWave` 条目可以设置 CFD 坐标系相对势流坐标系的水平速度（m/s），以及 CFD 坐标系中的静水位（m）。ehWave 按从计算时刻零点起算的位移转换查询位置和反馈点，再将势流返回的速度和水位转换到 CFD 坐标系。两项默认均为零。
+
+```cpp
+frameVelocity   (1.668 0 0);
+waterLevel      0.244;
+mirrorY         true;
+```
+
+`mirrorY` 默认关闭。当 CFD 使用 `y=0` 对称半域、来波关于该平面对称且航向平行于 x 轴时，可以开启镜像反馈。势流网格应覆盖整个计算航程中的 CFD 半域及其镜像。
+
 ### 6️⃣ 初始化波浪场
 
 使用 `setWaveField` 工具初始化波浪场：
@@ -241,6 +251,7 @@ waveName        wave1;               // 使用 ehWaveProperties 中定义的波�
 | 二维 Stokes 波浪 | `examples/stokes_wave_2D/` | 二维 Stokes 深水波浪造波-消波案例 |
 | 黏-势流单向耦合 | `examples/GPL_one_way_coupling/` | 非线性势流求解器生成波浪，单向耦合至黏流求解器进行传播模拟 |
 | 黏-势流双向耦合 | `examples/GPL_two_way_coupling/` | 通过 `ehTwoWayCoupling` function object 启用 GPL 自由面反馈 |
+| KCS 船行波 | [`examples/two_way_coupling_KCS/`](../examples/two_way_coupling_KCS/README.zh.md) | 用 OpenFOAM–HOS 双向耦合模拟 KCS 船行波，**黏流计算域小得惊人**！ |
 
 运行示例：
 

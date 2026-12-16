@@ -1,0 +1,31 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+| =========                 |                                                 |
+| \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox           |
+|  \\    /   O peration     | Version:  2512                                  |
+|   \\  /    A nd           | Website:  www.openfoam.com                      |
+|    \\/     M anipulation  |                                                 |
+\*---------------------------------------------------------------------------*/
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+FoamFile
+{
+    version         2;
+    format          ascii;
+    class           dictionary;
+    location        "constant";
+    object          ehWaveProperties;
+}
+
+wave1
+{
+    waveType        GPLWave;
+    filePath        "constant/calm_water_256.bin";
+    ipcUrl          "abstract://ehWave-KCS-Fr026-x6-y3-hos256-example";
+    serverPath      "./tools/runGPLServer";
+    logPath         "log.hos";
+    frameVelocity   ( -2.19701 0 0 );
+    waterLevel      0;
+    mirrorY         true;
+}
+
+
+// ************************************************************************* //

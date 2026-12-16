@@ -1,0 +1,6 @@
+/.run.lock
+/log.*
+/processor[0-9]*/
+/[1-9]*/
+/0.*/
+/postProcessing/

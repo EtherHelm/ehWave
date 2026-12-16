@@ -2,6 +2,7 @@
 #define GPLWave_H
 
 #include "waveModel.hpp"
+#include "vector.H"
 #include <nng/nng.h>
 #include <nng/protocol/reqrep0/req.h>
 #include <string>
@@ -167,6 +168,7 @@ private:
     void compute
     (
         const std::string& router,
+        scalar t,
         const Eigen::Ref<const Eigen::MatrixXd>& points,
         void* result,
         size_t resultSize
@@ -179,6 +181,9 @@ private:
     string ipcUrl_;
     string serverPath_;
     string logPath_;
+    vector frameVelocity_;
+    scalar waterLevel_;
+    bool mirrorY_;
     mutable nng_socket sock_;
     mutable bool connected_;
     scalar t_;

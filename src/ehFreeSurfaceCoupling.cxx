@@ -2,7 +2,7 @@
 #include "addToRunTimeSelectionTable.H"
 #include "volFields.H"
 #include "volPointInterpolation.H"
-#include "isoSurfaceCell.H"
+#include "isoSurfaceTopo.H"
 #include "waveModel.hpp"
 #include "waveModels/GPLWave.hpp"
 #include "Pstream.H"
@@ -34,7 +34,7 @@ bool ehTwoWayCoupling::execute()
     const volPointInterpolation& pointInterp = volPointInterpolation::New(mesh_);
     tmp<pointScalarField> tAlphaPoint = pointInterp.interpolate(alpha);
 
-    isoSurfaceCell isoSurf
+    isoSurfaceTopo isoSurf
     (
         mesh_,
         alpha.primitiveField(),

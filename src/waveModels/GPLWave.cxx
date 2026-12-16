@@ -138,12 +138,22 @@ GPLWave::GPLWave(const dictionary& dict)
     ipcUrl_(dict.get<string>("ipcUrl")),
     serverPath_(dict.getOrDefault<string>("serverPath", "GPLServer")),
     logPath_(dict.getOrDefault<string>("logPath", "")),
+    frameVelocity_(dict.getOrDefault<vector>("frameVelocity", Zero)),
+    waterLevel_(dict.getOrDefault<scalar>("waterLevel", 0)),
+    mirrorY_(dict.getOrDefault<bool>("mirrorY", false)),
     sock_(),
     connected_(false),
     t_(0),
     lastFileT_(-1),
     serverPid_(-1)
 {
+    if (frameVelocity_.z() != 0 || (mirrorY_ && frameVelocity_.y() != 0))
+    {
+        FatalIOErrorInFunction(dict)
+            << "frameVelocity must be horizontal and, with mirrorY, parallel to x"
+            << exit(FatalIOError);
+    }
+
     if (UPstream::myProcNo() == 0)
     {
         startServer();
@@ -160,6 +170,9 @@ GPLWave::GPLWave(const GPLWave& rhs)
     ipcUrl_(rhs.ipcUrl_),
     serverPath_(rhs.serverPath_),
     logPath_(rhs.logPath_),
+    frameVelocity_(rhs.frameVelocity_),
+    waterLevel_(rhs.waterLevel_),
+    mirrorY_(rhs.mirrorY_),
     sock_(),
     connected_(false),
     t_(rhs.t_),
@@ -310,6 +323,7 @@ void GPLWave::write(Ostream& os) const
 void GPLWave::compute
 (
     const std::string& router,
+    scalar t,
     const Eigen::Ref<const Eigen::MatrixXd>& points,
     void* result,
     size_t resultSize
@@ -317,8 +331,22 @@ void GPLWave::compute
 {
     int size = points.cols();
     ShmWriter shm(size, sock_, connected_, ipcUrl_);
-    shm.write(&t_, 1);
-    shm.write(points.data(), size * 3);
+    shm.write(&t, 1);
+    const Eigen::Vector3d offset
+    (
+        frameVelocity_.x() * t,
+        frameVelocity_.y() * t,
+        -waterLevel_
+    );
+    if (offset.isZero(0))
+    {
+        shm.write(points.data(), size * 3);
+        shm.pullResult(router, result, resultSize);
+        return;
+    }
+
+    const Eigen::MatrixXd translated = points.colwise() + offset;
+    shm.write(translated.data(), size * 3);
     shm.pullResult(router, result, resultSize);
 }
 
@@ -328,7 +356,9 @@ void GPLWave::computeVel
     Eigen::Ref<Eigen::MatrixXd> result
 ) const
 {
-    compute("getVelVOF", points, result.data(), points.cols() * 3);
+    compute("getVelVOF", t_, points, result.data(), points.cols() * 3);
+    result.row(0).array() -= frameVelocity_.x();
+    result.row(1).array() -= frameVelocity_.y();
 }
 
 void GPLWave::computeEta
@@ -337,7 +367,25 @@ void GPLWave::computeEta
     Eigen::Ref<Eigen::VectorXd> result
 ) const
 {
-    compute("getEtaVOF", points, result.data(), points.cols());
+    if (mirrorY_ && points.cols() > 0)
+    {
+        // The server uses queried locations to size its interpolation grid.
+        // Include the reflected span to cover the mirrored VOF feedback.
+        Eigen::MatrixXd extended(3, points.cols() + 1);
+        extended.leftCols(points.cols()) = points;
+        Eigen::Index farthest;
+        points.row(1).cwiseAbs().maxCoeff(&farthest);
+        extended.col(points.cols()) = points.col(farthest);
+        extended(1, points.cols()) *= -1;
+        Eigen::VectorXd eta(extended.cols());
+        compute("getEtaVOF", t_, extended, eta.data(), eta.size());
+        result = eta.head(result.size());
+    }
+    else
+    {
+        compute("getEtaVOF", t_, points, result.data(), points.cols());
+    }
+    result.array() += waterLevel_;
 }
 
 void GPLWave::sendFreeSurface
@@ -346,15 +394,20 @@ void GPLWave::sendFreeSurface
     const Eigen::Ref<const Eigen::MatrixXd>& points
 ) const
 {
-    int nPoints = points.cols();
-    if (nPoints == 0) return;
+    if (points.cols() == 0) return;
 
-    int procId = UPstream::myProcNo();
-
-    ShmWriter shm(nPoints, sock_, connected_, ipcUrl_);
-    shm.write(&t, 1);
-    shm.write(points.data(), nPoints * 3);
-    shm.pullResult("pushEtaVOF", nullptr, 0);
+    if (mirrorY_)
+    {
+        Eigen::MatrixXd extended(3, 2 * points.cols());
+        extended.leftCols(points.cols()) = points;
+        extended.rightCols(points.cols()) = points;
+        extended.row(1).tail(points.cols()) *= -1;
+        compute("pushEtaVOF", t, extended, nullptr, 0);
+    }
+    else
+    {
+        compute("pushEtaVOF", t, points, nullptr, 0);
+    }
 }
 
 }

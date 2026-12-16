@@ -215,6 +215,16 @@ functions
 }
 ```
 
+For a ship-fixed CFD domain, a `GPLWave` entry can specify the horizontal velocity of the CFD frame relative to the potential-flow frame, in m/s, and the still-water elevation in CFD coordinates, in m. ehWave translates query locations and feedback points by the frame displacement from simulation time zero and returns velocities and elevations in CFD coordinates. Both settings default to zero.
+
+```cpp
+frameVelocity   (1.668 0 0);
+waterLevel      0.244;
+mirrorY         true;
+```
+
+`mirrorY` defaults to `false`. Enable it for a CFD half-domain with a symmetry plane at `y=0`, a symmetric incident wave field and an x-aligned frame velocity. Supply a potential-flow grid that covers the CFD domain and its reflection along the intended trajectory.
+
 ### 6️⃣ Initialize Fields
 
 Run the `setWaveField` tool from your case directory:
@@ -241,6 +251,7 @@ waveName        wave1;               // Use the wave defined in ehWaveProperties
 | 2D Stokes Wave | `examples/stokes_wave_2D/` | 2D Stokes deep-water wave generation and absorption |
 | One-Way Viscous–Potential Coupling | `examples/GPL_one_way_coupling/` | Nonlinear potential flow solver generates waves, one-way coupled into the viscous solver for propagation |
 | Two-Way Viscous–Potential Coupling | `examples/GPL_two_way_coupling/` | GPL free-surface feedback enabled through the `ehTwoWayCoupling` function object |
+| KCS Ship Wake | [`examples/two_way_coupling_KCS/`](../examples/two_way_coupling_KCS/README.md) | Simulate the KCS ship wake with two-way OpenFOAM–HOS coupling and a **surprisingly tiny viscous domain**. |
 
 Run an example:
 

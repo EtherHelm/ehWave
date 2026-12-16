@@ -1,0 +1,26 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    location "constant";
+    object fvOptions;
+}
+
+waveRelaxation
+{
+    type                  ehEOM;
+    active                on;
+    selectionMode         all;
+    zones
+    (
+        { direction (1 0 0);  width 0.25; origin (-6 0 0); }
+        { direction (-1 0 0); width 0.25; origin (6 0 0); }
+        { direction (0 -1 0); width 0.25;    origin (0 3 0); }
+    );
+    waveName              wave1;
+    characteristicFreq    4.465;
+    coeffVel              0.5;
+    alphaRelax            true;
+    coeffAlpha            0.1;
+}
