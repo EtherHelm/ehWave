@@ -43,7 +43,7 @@ wave1
 
 ### HOS 向 CFD 提供目标波场
 
-[`0/U`](0/U) 和 [`0/alpha.water`](0/alpha.water) 的 `inlet` 边界分别使用 `ehWaveVel` 和 `ehWaveAlpha`，两者都引用 `waveName wave1`。[`constant/fvOptions`](constant/fvOptions) 在 CFD 域内定义松弛区。
+`inlet` 和 `outlet` 的速度 [`0/U`](0/U) 使用 `ehWaveVel`，压力 [`0/p_rgh`](0/p_rgh) 使用 `fixedFluxPressure`，水相体积分数 [`0/alpha.water`](0/alpha.water) 使用 `ehWaveAlpha`。两种波场边界均引用 `waveName wave1`。网格将上游端面、外侧面和底面并入 `inlet`，没有独立的 `ground` patch。[`constant/fvOptions`](constant/fvOptions) 在 CFD 域内定义松弛区。
 
 ```foam
 waveRelaxation

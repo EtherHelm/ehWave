@@ -34,7 +34,9 @@ boundaryField
     }
     outlet
     {
-        type            zeroGradient;
+        type            fixedFluxPressure;
+        gradient        uniform 0;
+        value           uniform 0;
     }
     top
     {

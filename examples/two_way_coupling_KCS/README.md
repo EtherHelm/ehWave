@@ -43,7 +43,7 @@ wave1
 
 ### HOS to CFD
 
-The inlet patches in [`0/U`](0/U) and [`0/alpha.water`](0/alpha.water) use `ehWaveVel` and `ehWaveAlpha`, respectively. Both reference `waveName wave1`. [`constant/fvOptions`](constant/fvOptions) adds relaxation inside the CFD domain.
+The `inlet` and `outlet` patches use `ehWaveVel` in [`0/U`](0/U), `fixedFluxPressure` in [`0/p_rgh`](0/p_rgh), and `ehWaveAlpha` in [`0/alpha.water`](0/alpha.water). Both wave boundary conditions reference `waveName wave1`. The mesh groups the upstream, outer side and bottom faces into `inlet`; there is no separate `ground` patch. [`constant/fvOptions`](constant/fvOptions) adds relaxation inside the CFD domain.
 
 ```foam
 waveRelaxation
